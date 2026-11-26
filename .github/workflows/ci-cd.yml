@@ -1,0 +1,47 @@
+name: Microservices CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  build-and-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install & syntax-check customer-service
+        working-directory: services/customer-service
+        run: |
+          npm install
+          node --check index.js
+
+      - name: Install & syntax-check employee-service
+        working-directory: services/employee-service
+        run: |
+          npm install
+          node --check index.js
+
+      - name: Build Docker images
+        run: |
+          TAG=${GITHUB_SHA::7}
+          docker build -t customer-service:$TAG services/customer-service
+          docker build -t employee-service:$TAG services/employee-service
+
+      - name: Smoke-test containers and /health endpoints
+        run: |
+          TAG=${GITHUB_SHA::7}
+          docker run -d --name customer-service -p 3000:3000 customer-service:$TAG
+          docker run -d --name employee-service -p 3001:3001 employee-service:$TAG
+          sleep 3
+          curl -fsS http://localhost:3000/health
+          curl -fsS http://localhost:3001/health
+          docker rm -f customer-service employee-service

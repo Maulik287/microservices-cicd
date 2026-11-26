@@ -1,0 +1,24 @@
+version: 0.2
+
+phases:
+  pre_build:
+    commands:
+      - echo "Resolving Git commit tag..."
+      - IMAGE_TAG=$(git rev-parse --short=7 HEAD)
+      - REGISTRY_URI=${REGISTRY_URI:-localhost:5001}
+  build:
+    commands:
+      - docker build -t $REGISTRY_URI/customer-service:$IMAGE_TAG -t $REGISTRY_URI/customer-service:latest services/customer-service
+      - docker build -t $REGISTRY_URI/employee-service:$IMAGE_TAG -t $REGISTRY_URI/employee-service:latest services/employee-service
+  post_build:
+    commands:
+      - docker push $REGISTRY_URI/customer-service:$IMAGE_TAG
+      - docker push $REGISTRY_URI/customer-service:latest
+      - docker push $REGISTRY_URI/employee-service:$IMAGE_TAG
+      - docker push $REGISTRY_URI/employee-service:latest
+      - printf '[{"name":"customer-service","imageUri":"%s/customer-service:%s"},{"name":"employee-service","imageUri":"%s/employee-service:%s"}]\n' "$REGISTRY_URI" "$IMAGE_TAG" "$REGISTRY_URI" "$IMAGE_TAG" > imagedefinitions.json
+      - cat imagedefinitions.json
+
+artifacts:
+  files:
+    - imagedefinitions.json

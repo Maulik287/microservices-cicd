@@ -2,11 +2,8 @@
 
 Two-service Node.js decomposition (`customer-service` on port `3000` and `employee-service` on port `3001`) with Docker containerization, AWS CodeBuild `buildspec.yml`, ECS `imagedefinitions.json` artifact generation, and GitHub Actions CI/CD verification.
 
-## Team
-- Harsh Pandey (`1MS24CI050`)
+## Author
 - Maulik Tondwal (`1MS24CI070`)
-- Ashwath G Hegde (`1MS25CI404`)
-- Harsh Prakash (`1MS24CI051`)
 
 ## Quick Local Run
 ```powershell
